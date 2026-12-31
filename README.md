@@ -2,7 +2,7 @@
 
 Fewer tokens in Claude Code, with the same model, the same effort and a quality test that can say no.
 
-> **State: first version.** The tools are tested. The saving of the rules and of the smaller window is being measured; see [docs/RESULTS.md](docs/RESULTS.md).
+> **Measured:** a long job cost 17% less, with every bug still found. A short job cost 5% more. Eight runs, all in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Install on any computer
 
@@ -33,7 +33,7 @@ It does not touch your model, your effort, or any other setting.
 python3 audit.py --days 14
 ```
 
-It reads Claude Code's records on your own computer, prints shares and counts, and sends nothing.
+It reads Claude Code's records on your own computer, prints shares and counts, and sends nothing. `python3 simulate.py` then shows which window would have been cheapest for your own sessions.
 
 ## Read more
 

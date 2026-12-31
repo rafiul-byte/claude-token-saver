@@ -8,7 +8,7 @@ measure -> choose one change -> test old against new -> keep or undo -> install 
 
 1. **Measure.** `python3 audit.py --days 14`. Write down where the tokens go.
 2. **Choose one change** for the largest part. One at a time, or you cannot tell which one worked.
-3. **Test.** `python3 bench/run.py old out/old-1` and `python3 bench/run.py new out/new-1`, two of each or more. Two equal runs also differ, so one pair proves nothing.
+3. **Test.** `python3 bench/run.py old out/old-1` and `python3 bench/run.py new out/new-1`, two of each or more. Do it again with `--steps` for a long job of many steps: a change can help one and hurt the other. For the window, `python3 simulate.py` first shows, without a single token, which sizes are worth a test. Two equal runs also differ, so one pair proves nothing.
 4. **Keep or undo.** Quality first: bugs found, bugs repaired, nothing good broken, every rule of the task held to the end. One loss against the old way is a fail, whatever it saves.
 5. **Install** with `python3 install.py --apply`. It makes a backup.
 6. **Measure again** after two weeks of normal work. Compare the weight for a finished job, not the weight for a day: people do more when it costs less.

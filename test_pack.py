@@ -70,6 +70,19 @@ class Audit(unittest.TestCase):
         self.assertEqual(m['weight in dollars'], round(.2 + .5 + .8 + 2, 2))
 
 
+class Simulate(unittest.TestCase):
+    def test_a_window_pays_only_on_a_long_conversation(self):
+        from simulate import replay
+        m = 'claude-opus-5-6'
+        long = [(min(30000 + 2000 * i, 350000), m) for i in range(400)]
+        self.assertLess(replay(long, 200000, .37)[0], replay(long, None, .37)[0])
+        short = long[:80]  # it ends just after it would be compacted
+        self.assertEqual(replay(short, 200000, .37)[1], 1)
+        self.assertGreater(replay(short, 200000, .37)[0], replay(short, None, .37)[0])
+        self.assertEqual(replay([(300000, m), (301000, m), (302000, m)], 200000, .37)[1], 1, 'a resumed one is compacted once')
+        self.assertEqual(replay([(300000, m), (60000, m)], None, .37)[1], 1, 'a real compaction is seen')
+
+
 class Bench(unittest.TestCase):
     def test_score_sees_a_perfect_job_and_each_fault(self):
         with tempfile.TemporaryDirectory() as d:
