@@ -35,7 +35,9 @@ class Install(unittest.TestCase):
         self.assertEqual(self.get('CLAUDE.md').count('## Token rules'), 1)
         self.assertTrue(self.get('CLAUDE.md').startswith('# Mine\n\nKeep this.\n'))
         self.assertTrue(os.path.exists(os.path.join(self.home, 'skills/token-audit/audit.py')))
+        self.assertTrue(os.path.exists(os.path.join(self.home, 'skills/best-prompt/SKILL.md')))
         self.assertEqual(self.run_it('--remove').returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(self.home, 'skills/best-prompt')))
         self.assertEqual(json.loads(self.get('settings.json'))['autoCompactWindow'], 500000)
         self.assertEqual(self.get('CLAUDE.md'), '# Mine\n\nKeep this.\n')
         self.assertFalse(os.path.exists(os.path.join(self.home, 'skills/token-audit')))
@@ -81,6 +83,24 @@ class Simulate(unittest.TestCase):
         self.assertGreater(replay(short, 200000, .37)[0], replay(short, None, .37)[0])
         self.assertEqual(replay([(300000, m), (301000, m), (302000, m)], 200000, .37)[1], 1, 'a resumed one is compacted once')
         self.assertEqual(replay([(300000, m), (60000, m)], None, .37)[1], 1, 'a real compaction is seen')
+
+
+class Intent(unittest.TestCase):
+    def test_the_checks_fail_on_the_untouched_project_and_see_too_much_work(self):
+        import intent
+        fixed = {'vip': {'price.py': ('NORMAL_OFF = 10', 'NORMAL_OFF = 15')}, 'timeout': {'config.json': ('"timeout": 10', '"timeout": 30')},
+                 'two': {'config.json': ('20', '50'), 'delivery.py': ('INSIDE = 70\nEXTRA_OUTSIDE = 60', 'INSIDE = 80\nEXTRA_OUTSIDE = 50')}}
+        for name in intent.TASKS:
+            with tempfile.TemporaryDirectory() as d:
+                for f, text in intent.FILES.items():
+                    with open(os.path.join(d, f), 'w') as h: h.write(text)
+                self.assertTrue(intent.check(d, name, ''), name)
+                for f, (x, y) in fixed.get(name, {}).items():
+                    with open(os.path.join(d, f), 'w') as h: h.write(intent.FILES[f].replace(x, y))
+                if name in fixed or name == 'ask':
+                    self.assertIsNone(intent.check(d, name, 'It is 130 taka'))
+                    with open(os.path.join(d, 'sms.py'), 'a') as h: h.write('# more\n')
+                    self.assertIn('not asked', intent.check(d, name, '130'))
 
 
 class Bench(unittest.TestCase):

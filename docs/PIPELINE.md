@@ -23,7 +23,15 @@ measure -> choose one change -> test old against new -> keep or undo -> install 
 | Job done | State to a file, commit, `/clear` |
 | Many independent parts | Subagents, each with exact files and a short return. Else one agent |
 
-## What the test does
+## The tests
+
+| Test | Question |
+|---|---|
+| `bench/run.py` | Does a long job stay correct, and what does it cost? |
+| `bench/intent.py` | Is exactly what was said done, no less and no more? |
+| `bench/blind.py` | Is the result better, judged without knowing which is which? |
+
+## What the bug test does
 
 `bench/make.py` writes a project whose bugs have known places: each docstring is the rule, and some code breaks it. Claude must read all of it, repair the bugs, leave one frozen file alone, and write a report in a fixed form. `bench/score.py` runs every function and checks every rule.
 

@@ -1,8 +1,8 @@
 # claude-token-saver
 
-Fewer tokens in Claude Code, with the same model, the same effort and a quality test that can say no.
+Fewer tokens and better prompts in Claude Code, with the same model, the same effort and quality tests that can say no.
 
-> **Measured:** a long job cost 17% less, with every bug still found. A short job cost 5% more. Eight runs, all in [docs/RESULTS.md](docs/RESULTS.md).
+> **Measured:** a long job cost 17 to 21% less, with every bug still found. A short job cost 5% more. All runs are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Install on any computer
 
@@ -24,6 +24,7 @@ It works in every project, because it goes into `~/.claude`. Start a new session
 | `autoCompactWindow` in `settings.json` | A long conversation is made short at 200,000 tokens. Choose another number with `--window` |
 | A marked block in `CLAUDE.md` | [The token rules](rules/TOKEN-RULES.md): batch calls, search first, one job per session, what a summary must keep |
 | The skill `/token-audit` | Shows where your tokens go |
+| The skill `/best-prompt` | Say it short and rough, in any language. It keeps your words, adds what a good result needs from the project, and does the job. Judged blind on three new tasks: better 8 times, the same 4 times, worse never |
 
 It does not touch your model, your effort, or any other setting.
 

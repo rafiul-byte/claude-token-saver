@@ -6,13 +6,14 @@
     python3 install.py --remove   put back only what this installer changed
 
 It changes three things in ~/.claude (or CLAUDE_CONFIG_DIR): one key in settings.json, one
-marked block in CLAUDE.md, and one skill folder. Model and effort stay as they are.
+marked block in CLAUDE.md, and two skill folders. Model and effort stay as they are.
 """
 import argparse, json, os, shutil, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.expanduser('~/.claude')
-SETTINGS, MEMORY, SKILL = (os.path.join(HOME, *p) for p in (('settings.json',), ('CLAUDE.md',), ('skills', 'token-audit')))
+SETTINGS, MEMORY = os.path.join(HOME, 'settings.json'), os.path.join(HOME, 'CLAUDE.md')
+SKILLS = {n: os.path.join(HOME, 'skills', n) for n in ('token-audit', 'best-prompt')}
 STATE = os.path.join(HOME, 'token-saver.json')
 START, END = '<!-- token-saver: start -->', '<!-- token-saver: end -->'
 KEY = 'autoCompactWindow'
@@ -69,7 +70,7 @@ def main():
     old = json.loads(read(SETTINGS) or '{}').get(KEY)
     print(f'settings.json: {KEY} {old} -> {settings.get(KEY)}')
     print('CLAUDE.md:', 'token rules ' + ('taken out' if a.remove else 'up to date' if new_memory == memory else 'written'))
-    print('skill token-audit:', 'taken out' if a.remove else 'written')
+    print('skills', ', '.join(SKILLS) + ':', 'taken out' if a.remove else 'written')
     per_model = [m for m, v in (settings.get('modelSettings') or {}).items() if KEY in v]
     if per_model and not a.remove:
         print('note: these models have a window of their own in modelSettings, which is left alone:', ', '.join(per_model))
@@ -78,8 +79,10 @@ def main():
     if not (a.apply or a.remove):
         print('Nothing was changed. Run again with --apply.')
         return
-    if os.path.exists(SKILL) and not state:
-        raise SystemExit(f'{SKILL} is there already and is not ours. Nothing was changed.')
+    ours = state.get('skills', ['token-audit']) if state else []  # the first version had one
+    for n, p in SKILLS.items():
+        if os.path.exists(p) and n not in ours:
+            raise SystemExit(f'{p} is there already and is not ours. Nothing was changed.')
     keep = os.path.join(HOME, 'backups', 'token-saver-' + time.strftime('%Y%m%d-%H%M%S'))
     os.makedirs(keep, mode=0o700, exist_ok=True)
     for f in (SETTINGS, MEMORY):
@@ -87,14 +90,15 @@ def main():
             shutil.copy2(f, keep)
     write(SETTINGS, json.dumps(settings, indent=2, ensure_ascii=False) + '\n')
     write(MEMORY, new_memory)
-    if os.path.exists(SKILL):
-        shutil.rmtree(SKILL)
+    for n in ours:
+        shutil.rmtree(SKILLS[n], ignore_errors=True)
     if a.remove:
         os.remove(STATE)
     else:
-        shutil.copytree(os.path.join(HERE, 'skills', 'token-audit'), SKILL)
-        shutil.copy2(os.path.join(HERE, 'audit.py'), SKILL)
-        write(STATE, json.dumps({'window': a.window, 'before': state.get('before') if state else old}))
+        for n, p in SKILLS.items():
+            shutil.copytree(os.path.join(HERE, 'skills', n), p)
+        shutil.copy2(os.path.join(HERE, 'audit.py'), SKILLS['token-audit'])
+        write(STATE, json.dumps({'window': a.window, 'skills': list(SKILLS), 'before': state.get('before') if state else old}))
     print('Done. Backup:', keep)
 
 
