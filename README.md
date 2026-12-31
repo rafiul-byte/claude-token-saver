@@ -1,0 +1,44 @@
+# claude-token-saver
+
+Fewer tokens in Claude Code, with the same model, the same effort and a quality test that can say no.
+
+> **State: first version.** The tools are tested. The saving of the rules and of the smaller window is being measured; see [docs/RESULTS.md](docs/RESULTS.md).
+
+## Install on any computer
+
+Needs Claude Code and Python 3.9 or later. Nothing else.
+
+```bash
+git clone https://github.com/rafiul-byte/claude-token-saver
+cd claude-token-saver
+python3 install.py            # shows what would change
+python3 install.py --apply    # makes a backup, then changes it
+```
+
+It works in every project, because it goes into `~/.claude`. Start a new session afterwards. Take it out with `python3 install.py --remove`.
+
+## What it changes
+
+| Part | What it does |
+|---|---|
+| `autoCompactWindow` in `settings.json` | A long conversation is made short at 200,000 tokens. Choose another number with `--window` |
+| A marked block in `CLAUDE.md` | [The token rules](rules/TOKEN-RULES.md): batch calls, search first, one job per session, what a summary must keep |
+| The skill `/token-audit` | Shows where your tokens go |
+
+It does not touch your model, your effort, or any other setting.
+
+## See where your tokens go
+
+```bash
+python3 audit.py --days 14
+```
+
+It reads Claude Code's records on your own computer, prints shares and counts, and sends nothing.
+
+## Read more
+
+- [docs/METHODS.md](docs/METHODS.md): what engineers at Anthropic, JetBrains, Manus and Cognition do, with sources and their numbers
+- [docs/PIPELINE.md](docs/PIPELINE.md): the steps, and how the quality test works
+- [docs/RESULTS.md](docs/RESULTS.md): every test run, the bad ones too
+
+MIT license.
