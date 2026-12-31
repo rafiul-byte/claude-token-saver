@@ -41,5 +41,6 @@ It reads Claude Code's records on your own computer, prints shares and counts, a
 - [docs/METHODS.md](docs/METHODS.md): what engineers at Anthropic, JetBrains, Manus and Cognition do, with sources and their numbers
 - [docs/PIPELINE.md](docs/PIPELINE.md): the steps, and how the quality test works
 - [docs/RESULTS.md](docs/RESULTS.md): every test run, the bad ones too
+- [docs/NEXT.md](docs/NEXT.md): research not turned into a rule yet, and the roads that are closed
 
 MIT license.
